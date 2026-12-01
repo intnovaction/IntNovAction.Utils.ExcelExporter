@@ -15,32 +15,36 @@
       - Dar formatos condicionales a las filas en base a los valores de los elementos del enumerado.
       - Transformar y formatear dinámicamente los datos.</Description>
     <AssemblyVersion>0.5.0.1</AssemblyVersion>
-    <FileVersion>0.5.0.1</FileVersion>
+    <FileVersion>3.0.0.0</FileVersion>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-    <PackageLicenseUrl>https://github.com/intnovaction/IntNovAction.Utils.ExcelExporter/blob/master/LICENSE.txt</PackageLicenseUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/intnovaction/IntNovAction.Utils.ExcelExporter</PackageProjectUrl>
-    <PackageReleaseNotes>Cambio a netstandard. Actualización de paquetes.</PackageReleaseNotes>
+    <PackageReleaseNotes>CAMBIOS QUE PUEDEN AFECTAR: se lanza DuplicatedColumnTitleException si dos columnas tienen el mismo título; las columnas autogeneradas sin Display(Order) siguen el orden de declaración; se elimina la dependencia de System.Drawing.Common. MEJORAS: rendimiento con consultas LINQ/EF (los datos se enumeran una sola vez), PrintInOnePage ajusta la hoja a una página, Order() funciona, hojas sin nombre, tipos sin constructor vacío (records), documentación XML para IntelliSense y README en NuGet.</PackageReleaseNotes>
     <Authors>IntNovAction</Authors>
     <RepositoryUrl>https://github.com/intnovaction/IntNovAction.Utils.ExcelExporter</RepositoryUrl>
-    <RepositoryType>GitHub</RepositoryType>
+    <RepositoryType>git</RepositoryType>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
-    <Version>2.5.0</Version>
-    <PackageTags>c# Excel Export dotnet core ClosedXml</PackageTags>
-    <Copyright>Intnovaction, 2021</Copyright>
+    <Version>3.0.0</Version>
+    <PackageTags>excel xlsx export closedxml ienumerable report netstandard dotnet c#</PackageTags>
+    <Copyright>Copyright © IntNovAction</Copyright>
+    <PackageReadmeFile>readme.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="IntNovAction.Utils.ExcelExporter.nuspec" />
+    <None Include="..\readme.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.105.0" />
     <PackageReference Include="DocumentFormat.OpenXml" Version="3.3.0" />
     <PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0" />
-    <PackageReference Include="System.Drawing.Common" Version="9.0.10" />
     <PackageReference Include="System.IO.Packaging" Version="9.0.10" />
   </ItemGroup>
 

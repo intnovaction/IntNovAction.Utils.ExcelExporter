@@ -24,7 +24,7 @@ namespace IntNovAction.Utils.ExcelExporter.Utils
             {
                 dataItem = new ColumnConfigurator<TDataItem>()
                 {
-                    _orderFromMetadata = Int16.MaxValue,
+                    _orderFromMetadata = int.MaxValue,
                     PropertyInfo = prop,
                 };
                 dataItem._columnHeaderFormat.Text(prop.Name);

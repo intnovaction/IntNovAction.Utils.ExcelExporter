@@ -8,7 +8,8 @@ namespace IntNovAction.Utils.ExcelExporter.Exceptions
         {
         }
 
-        public DuplicatedColumnTitleException(string columnName) : base()
+        public DuplicatedColumnTitleException(string columnName)
+            : base($"There is more than one column with the title '{columnName}' in the same sheet.")
         {
             DuplicatedTitle = columnName;
         }

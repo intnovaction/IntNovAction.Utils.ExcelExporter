@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using ClosedXML.Excel;
+using System.Collections.Generic;
 
 namespace IntNovAction.Utils.ExcelExporter.Configurators
 {
@@ -18,6 +19,18 @@ namespace IntNovAction.Utils.ExcelExporter.Configurators
 
         internal int _order { get; set; }
 
+        /// <summary>
+        /// Indica si el orden se ha establecido explícitamente con Order(...)
+        /// </summary>
+        internal bool _orderSetExplicitly { get; set; }
+
         internal List<CustomCell> _customCells = new List<CustomCell>();
+
+        /// <summary>
+        /// Escribe la hoja en el libro
+        /// </summary>
+        /// <param name="workbook">El libro</param>
+        /// <param name="position">Posición (base 0) de la hoja dentro del libro</param>
+        internal abstract void WriteTo(XLWorkbook workbook, int position);
     }
 }

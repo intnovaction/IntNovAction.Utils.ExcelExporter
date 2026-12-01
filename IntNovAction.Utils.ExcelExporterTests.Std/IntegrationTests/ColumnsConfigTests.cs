@@ -70,23 +70,20 @@ namespace IntNovAction.Utils.ExcelExporter.Tests.IntegrationTests
                 var workbook = new XLWorkbook(stream);
                 var firstSheet = workbook.Worksheets.Worksheet(1);
 
-                // Titulo
+                // Cabecera: sin formato de columna
                 FormatChecker.CheckFormat(firstSheet.Cell(1, 1), DefaultStyles.GetCellDefaultStyle());
                 FormatChecker.CheckFormat(firstSheet.Cell(1, 2), DefaultStyles.GetCellDefaultStyle());
 
-                // Cabecera
-                FormatChecker.CheckFormat(firstSheet.Cell(2, 1), firstColumnFormat);
-                FormatChecker.CheckFormat(firstSheet.Cell(2, 2), secondColumnFormat);
-
-                for (int i = 3; i <= 5; i++)
+                // Las 3 filas de datos
+                for (int i = 2; i <= 4; i++)
                 {
                     FormatChecker.CheckFormat(firstSheet.Cell(i, 1), firstColumnFormat);
                     FormatChecker.CheckFormat(firstSheet.Cell(i, 2), secondColumnFormat);
                 }
 
-                // Fila de despues
-                FormatChecker.CheckFormat(firstSheet.Cell(6, 1), DefaultStyles.GetCellDefaultStyle());
-                FormatChecker.CheckFormat(firstSheet.Cell(6, 2), DefaultStyles.GetCellDefaultStyle());
+                // Fila de después de los datos: sin formato
+                FormatChecker.CheckFormat(firstSheet.Cell(5, 1), DefaultStyles.GetCellDefaultStyle());
+                FormatChecker.CheckFormat(firstSheet.Cell(5, 2), DefaultStyles.GetCellDefaultStyle());
             }
         }
 

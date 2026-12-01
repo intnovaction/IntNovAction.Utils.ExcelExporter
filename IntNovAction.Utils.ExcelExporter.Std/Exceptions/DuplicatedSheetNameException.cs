@@ -8,7 +8,8 @@ namespace IntNovAction.Utils.ExcelExporter.Exceptions
         {
         }
 
-        public DuplicatedSheetNameException(string sheetName) : base()
+        public DuplicatedSheetNameException(string sheetName)
+            : base($"There is more than one sheet named '{sheetName}'.")
         {
             DuplicatedName = sheetName;
         }

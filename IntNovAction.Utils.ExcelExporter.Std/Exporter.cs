@@ -38,12 +38,19 @@ namespace IntNovAction.Utils.ExcelExporter
         /// <param name="config">Expresioón para trabajar con el configurador de la hoja</param>
         /// <returns>Exportador</returns>
         public Exporter AddSheet<TDataItem>(Action<SheetConfigurator<TDataItem>> config)
-            where TDataItem : new()
         {
             var configurator = new SheetConfigurator<TDataItem>();
             config.Invoke(configurator);
 
-            configurator._order = this._sheets.Count;
+            if (!configurator._hideColumnHeaders)
+            {
+                configurator._columnsConfig.EnsureUniqueTitles();
+            }
+
+            if (!configurator._orderSetExplicitly)
+            {
+                configurator._order = this._sheets.Count;
+            }
             this._sheets.Add(configurator);
 
             return this;

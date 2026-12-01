@@ -1,4 +1,6 @@
-﻿using IntNovAction.Utils.ExcelExporter.Utils;
+﻿using ClosedXML.Excel;
+using IntNovAction.Utils.ExcelExporter.ExcelWriters;
+using IntNovAction.Utils.ExcelExporter.Utils;
 using System;
 using System.Collections.Generic;
 
@@ -8,7 +10,6 @@ namespace IntNovAction.Utils.ExcelExporter.Configurators
     /// Configurador de una hoja
     /// </summary>
     public class SheetConfigurator<TDataItem> : SheetConfiguratorBase
-        where TDataItem : new()
     {
         /// <summary>
         /// La información de las columnas
@@ -116,6 +117,7 @@ namespace IntNovAction.Utils.ExcelExporter.Configurators
         public SheetConfigurator<TDataItem> Order(int order)
         {
             _order = order;
+            _orderSetExplicitly = true;
             return this;
         }
 
@@ -232,6 +234,11 @@ namespace IntNovAction.Utils.ExcelExporter.Configurators
             });
 
             return this;
+        }
+
+        internal override void WriteTo(XLWorkbook workbook, int position)
+        {
+            new ExcelSheetGenerator<TDataItem>().WriteSheet(workbook, this, position);
         }
     }
 }

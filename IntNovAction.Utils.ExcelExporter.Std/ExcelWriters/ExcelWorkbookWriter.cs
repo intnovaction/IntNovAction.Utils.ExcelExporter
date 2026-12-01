@@ -9,35 +9,16 @@ namespace IntNovAction.Utils.ExcelExporter.ExcelWriters
     {
         public byte[] Export(Exporter exporter)
         {
-            XLWorkbook workbook = null;
-
-            try
+            using (var workbook = exporter._existingFileStream != null
+                ? new XLWorkbook(exporter._existingFileStream)
+                : new XLWorkbook())
             {
-                if (exporter._existingFileStream != null)
-                {
-                    workbook = new XLWorkbook(exporter._existingFileStream);
-                }
-                else
-                {
-                    workbook = new XLWorkbook();
-                }
-
+                // OrderBy es estable: a igualdad de orden se respeta el orden en el que se añadieron
                 var orderedSheets = exporter._sheets.OrderBy(p => p._order).ToList();
 
-                for (int i = 0; i < orderedSheets.Count; i++)
+                for (int position = 0; position < orderedSheets.Count; position++)
                 {
-                    var sheetConfigurator = orderedSheets[i];
-
-                    var itemType = sheetConfigurator.GetType().GetGenericArguments().First();
-
-                    var newType = typeof(ExcelSheetGenerator<>);
-                    var genericType = newType.MakeGenericType(itemType);
-
-                    var sheetExporter = Activator.CreateInstance(genericType);
-
-                    genericType.InvokeMember("WriteSheet",
-                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.InvokeMethod | System.Reflection.BindingFlags.Public,
-                        Type.DefaultBinder, sheetExporter, new object[] { workbook, sheetConfigurator });
+                    orderedSheets[position].WriteTo(workbook, position);
                 }
 
                 workbook.Properties.Created = DateTime.Now;
@@ -49,13 +30,6 @@ namespace IntNovAction.Utils.ExcelExporter.ExcelWriters
                     workbook.FullCalculationOnLoad = true;
                     workbook.SaveAs(ms);
                     return ms.ToArray();
-                }
-            }
-            finally
-            {
-                if (workbook != null)
-                {
-                    workbook.Dispose();
                 }
             }
         }

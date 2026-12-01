@@ -1,4 +1,5 @@
 ﻿using IntNovAction.Utils.ExcelExporter.Configurators;
+using IntNovAction.Utils.ExcelExporter.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,16 +20,17 @@ namespace IntNovAction.Utils.ExcelExporter.Utils
             _columnCol = new List<ColumnConfigurator<TDataItem>>();
 
             var type = typeof(TDataItem);
-            var allProps = type.GetProperties();
+            // Solo propiedades de instancia con getter público y sin parámetros (se excluyen indexadores y estáticas)
+            var allProps = type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.GetGetMethod() != null && p.GetIndexParameters().Length == 0);
             foreach (var prop in allProps)
             {
                 var dataItem = ReflectionHelper<TDataItem>.GetColumnFromPropertyInfo(prop);
                 AddColumn(dataItem);
             }
-            if (_columnCol.Select(p => p._orderFromMetadata).Distinct().Count() > 1)
-            {
-                _columnCol = _columnCol.OrderBy(p => p._orderFromMetadata).ToList();
-            }
+            // Primero las que tienen Display(Order); el resto, en el orden en que están declaradas
+            // (OrderBy es estable)
+            _columnCol = _columnCol.OrderBy(p => p._orderFromMetadata).ToList();
         }
 
         /// <summary>
@@ -91,6 +93,24 @@ namespace IntNovAction.Utils.ExcelExporter.Utils
         {
             _columnCol.Add(column);
             return column;
+        }
+
+        /// <summary>
+        /// Comprueba que no haya dos columnas con el mismo título
+        /// </summary>
+        /// <exception cref="DuplicatedColumnTitleException">Si hay títulos repetidos</exception>
+        internal void EnsureUniqueTitles()
+        {
+            var duplicated = _columnCol
+                .Select(p => p._columnHeaderFormat._text)
+                .Where(title => !string.IsNullOrEmpty(title))
+                .GroupBy(title => title)
+                .FirstOrDefault(group => group.Count() > 1);
+
+            if (duplicated != null)
+            {
+                throw new DuplicatedColumnTitleException(duplicated.Key);
+            }
         }
 
         internal IList<ColumnConfigurator<TDataItem>> GetColumns()

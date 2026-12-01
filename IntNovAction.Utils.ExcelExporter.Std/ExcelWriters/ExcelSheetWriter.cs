@@ -1,38 +1,39 @@
 ﻿using ClosedXML.Excel;
 using IntNovAction.Utils.ExcelExporter.Configurators;
-using IntNovAction.Utils.ExcelExporter.Utils;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace IntNovAction.Utils.ExcelExporter.ExcelWriters
 {
     internal class ExcelSheetGenerator<TDataItem>
-         where TDataItem : new()
     {
-        public ExcelSheetGenerator() : base()
-        {
-        }
-
-        public void WriteSheet(XLWorkbook workbook, SheetConfigurator<TDataItem> sheetConfig)
+        /// <summary>
+        /// Escribe la hoja en el libro
+        /// </summary>
+        /// <param name="workbook">El libro</param>
+        /// <param name="sheetConfig">Configuración de la hoja</param>
+        /// <param name="position">Posición (base 0) de la hoja en el libro. Si ya existe una hoja en esa posición (plantilla) se reutiliza</param>
+        public void WriteSheet(XLWorkbook workbook, SheetConfigurator<TDataItem> sheetConfig, int position)
         {
             var columns = sheetConfig._columnsConfig.GetColumns();
 
-            IXLWorksheet worksheet = null;
-            if (workbook.Worksheets.Count < sheetConfig._order + 1)
-            {
-                worksheet = workbook.Worksheets.Add(sheetConfig._name);
-            }
-            else
-            {
-                worksheet = workbook.Worksheets.ElementAt(sheetConfig._order);
-            }
+            // Materializamos los datos una sola vez: si nos pasan una consulta LINQ / EF
+            // no queremos ejecutarla una vez por fila
+            var data = sheetConfig._data == null
+                ? new List<TDataItem>()
+                : sheetConfig._data as IList<TDataItem> ?? sheetConfig._data.ToList();
+
+            var worksheet = GetOrAddWorksheet(workbook, sheetConfig._name, position);
 
             var initRow = sheetConfig._initialRow;
             var initColumn = sheetConfig._initialColumn;
+            var lastColumn = initColumn + Math.Max(columns.Count, 1) - 1;
 
             if (sheetConfig._title != null)
             {
                 var cell = worksheet.Cell(initRow, initColumn);
-                cell.SetValue(sheetConfig._title._TitleText);
+                cell.SetValue(sheetConfig._title._TitleText ?? sheetConfig._name);
 
                 if (sheetConfig._applyDefaultStyle)
                 {
@@ -50,13 +51,11 @@ namespace IntNovAction.Utils.ExcelExporter.ExcelWriters
             // Textos de la cabecera (si es necesario)
             if (!sheetConfig._hideColumnHeaders)
             {
-                for (var column = initColumn; column < initColumn + columns.Count; column++)
+                for (var index = 0; index < columns.Count; index++)
                 {
-                    // La columna
-                    var columnToDisplay = columns[column - initColumn];
+                    var columnToDisplay = columns[index];
 
-                    // Ponemos el titulo
-                    var cell = worksheet.Cell(initRow, column);
+                    var cell = worksheet.Cell(initRow, initColumn + index);
                     cell.Value = columnToDisplay._columnHeaderFormat._text;
 
                     if (sheetConfig._applyDefaultStyle)
@@ -73,40 +72,36 @@ namespace IntNovAction.Utils.ExcelExporter.ExcelWriters
             }
 
             var firstRowWithData = initRow;
-            var lastRowWithData = initRow + sheetConfig._data.Count();
+            var lastRowWithData = firstRowWithData + data.Count - 1;
 
-            // Formato de las columnas
-            for (var column = initColumn; column < initColumn + columns.Count; column++)
+            // Formato de las columnas (antes que el de las filas, que tiene prioridad)
+            for (var index = 0; index < columns.Count; index++)
             {
-                var columnToDisplay = columns[column - initColumn];
-                // Establecemos el formato
+                var columnToDisplay = columns[index];
                 if (columnToDisplay._columnFormat != null)
                 {
-                    var columnToFormat = worksheet.Column(column);
+                    var columnToFormat = worksheet.Column(initColumn + index);
                     ApplyFormat(columnToFormat, firstRowWithData, lastRowWithData, columnToDisplay._columnFormat);
                 }
             }
 
-            for (var row = initRow; row < lastRowWithData; row++)
+            var row = firstRowWithData;
+            foreach (var rowDataItem in data)
             {
-                var rowDataItem = sheetConfig._data.ElementAt(row - initRow);
-
-                for (var column = initColumn; column < initColumn + columns.Count; column++)
+                for (var index = 0; index < columns.Count; index++)
                 {
-                    var cell = worksheet.Cell(row, column);
-                    var excelColumn = columns[column - initColumn];
+                    var cell = worksheet.Cell(row, initColumn + index);
+                    var excelColumn = columns[index];
 
-                    if (excelColumn.Expression == null)
-                    {
-                        var propToDisplay = excelColumn.PropertyInfo;
-                        cell.Value = XLCellValue.FromObject(propToDisplay.GetValue(rowDataItem));
-                    }
-                    else
-                    {
-                        cell.Value = XLCellValue.FromObject(excelColumn.Expression.Invoke(rowDataItem));
-                    }
+                    var value = excelColumn.Expression == null
+                        ? excelColumn.PropertyInfo.GetValue(rowDataItem)
+                        : excelColumn.Expression.Invoke(rowDataItem);
+
+                    cell.Value = XLCellValue.FromObject(value);
                 }
+
                 FormatRow(worksheet.Row(row), rowDataItem, sheetConfig);
+                row++;
             }
 
             foreach (var customCell in sheetConfig._customCells)
@@ -122,16 +117,44 @@ namespace IntNovAction.Utils.ExcelExporter.ExcelWriters
 
             if (sheetConfig._fitInOnePage)
             {
-                worksheet.PageSetup.PrintAreas.Add(sheetConfig._initialRow, sheetConfig._initialColumn, lastRowWithData, initColumn + columns.Count);
+                // Si no hay datos, el área de impresión llega hasta la última fila escrita (título / cabecera)
+                var lastPrintRow = Math.Max(lastRowWithData, Math.Max(firstRowWithData - 1, sheetConfig._initialRow));
+
+                worksheet.PageSetup.PrintAreas.Add(sheetConfig._initialRow, sheetConfig._initialColumn, lastPrintRow, lastColumn);
+                worksheet.PageSetup.FitToPages(1, 1);
             }
         }
 
         /// <summary>
-        /// Aplica un formato a una columan de datos
+        /// Devuelve la hoja que ocupa la posición indicada (plantillas) o crea una nueva
+        /// </summary>
+        private static IXLWorksheet GetOrAddWorksheet(XLWorkbook workbook, string name, int position)
+        {
+            if (position < workbook.Worksheets.Count)
+            {
+                return workbook.Worksheets.ElementAt(position);
+            }
+
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                // ClosedXML no admite hojas sin nombre: generamos uno libre
+                var sheetNumber = position + 1;
+                do
+                {
+                    name = $"Sheet{sheetNumber++}";
+                }
+                while (workbook.Worksheets.Contains(name));
+            }
+
+            return workbook.Worksheets.Add(name);
+        }
+
+        /// <summary>
+        /// Aplica un formato a una columna de datos
         /// </summary>
         /// <param name="column">La columna (para poner el ancho)</param>
         /// <param name="firstRow">Primera fila con datos</param>
-        /// <param name="lastRow">Ultima fila con datos</param>
+        /// <param name="lastRow">Última fila con datos</param>
         /// <param name="configurator">El formato</param>
         private void ApplyFormat(IXLColumn column, int firstRow, int lastRow, ColumnDataFormatConfigurator configurator)
         {
@@ -140,9 +163,15 @@ namespace IntNovAction.Utils.ExcelExporter.ExcelWriters
                 column.Width = configurator._width.Value;
             }
 
+            if (lastRow < firstRow)
+            {
+                // No hay datos
+                return;
+            }
+
             var range = column.Cells(firstRow, lastRow);
 
-            ApplyFormat(range.Style, (FormatConfigurator)configurator);
+            ApplyFormat(range.Style, configurator);
         }
 
         private void ApplyFormat(IXLStyle style, FormatConfigurator configurator)
@@ -150,7 +179,6 @@ namespace IntNovAction.Utils.ExcelExporter.ExcelWriters
             if (configurator._bold)
             {
                 style.Font.Bold = true;
-                style.Font.SetBold();
             }
             if (configurator._underline)
             {
@@ -171,7 +199,7 @@ namespace IntNovAction.Utils.ExcelExporter.ExcelWriters
                 style.Fill.BackgroundColor = XLColor.FromArgb(configurator._backcolor.Red, configurator._backcolor.Green, configurator._backcolor.Blue);
             }
 
-                if (configurator._fontSize.HasValue)
+            if (configurator._fontSize.HasValue)
             {
                 style.Font.FontSize = configurator._fontSize.Value;
             }
