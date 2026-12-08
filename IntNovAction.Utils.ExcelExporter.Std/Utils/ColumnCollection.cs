@@ -51,9 +51,11 @@ namespace IntNovAction.Utils.ExcelExporter.Utils
         }
 
         /// <summary>
-        /// Añade una column
+        /// Añade una columna calculada a partir de una función sobre cada elemento
         /// </summary>
-        /// <param name="sheetConfigurator">El configurador de la hoja</param>
+        /// <param name="expr">Función que devuelve el valor de la celda para cada elemento</param>
+        /// <param name="title">Título de la cabecera de la columna</param>
+        /// <returns>El configurador de la columna, para seguir configurándola</returns>
         public ColumnConfigurator<TDataItem> AddColumnExpr(Func<TDataItem, object> expr, string title)
         {
             var columnConfigurator = new ColumnConfigurator<TDataItem>();

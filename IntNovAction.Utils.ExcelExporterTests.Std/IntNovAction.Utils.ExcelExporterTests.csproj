@@ -24,10 +24,4 @@
     <ProjectReference Include="..\IntNovAction.Utils.ExcelExporter.Std\IntNovAction.Utils.ExcelExporter.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Reference Include="ClosedXML">
-      <HintPath>..\libs\ClosedXML.dll</HintPath>
-    </Reference>
-  </ItemGroup>
-
 </Project>

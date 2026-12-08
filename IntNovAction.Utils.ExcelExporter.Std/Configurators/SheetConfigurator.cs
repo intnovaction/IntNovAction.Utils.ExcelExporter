@@ -70,7 +70,6 @@ namespace IntNovAction.Utils.ExcelExporter.Configurators
         /// <summary>
         /// Configura las columnas de la hoja
         /// </summary>
-        /// <typeparam name="TDataItem">El tipo de datos que se va a poner en la hoja</typeparam>
         /// <param name="config">Expresión para trabajar la coleccion de columnas</param>
         /// <returns>Exportador</returns>
         public SheetConfigurator<TDataItem> Columns(Action<ColumnCollection<TDataItem>> config)
@@ -163,7 +162,6 @@ namespace IntNovAction.Utils.ExcelExporter.Configurators
         /// <summary>
         /// Establece la cabecera de la hoja
         /// </summary>
-        /// <typeparam name="TDataItem">El tipo de datos que se va a poner en la hoja</typeparam>
         /// <param name="config">Expresión para trabajar con el configurador de la cabecera</param>
         /// <returns>Exportador</returns>
         public SheetConfigurator<TDataItem> Title(Action<TitleConfigurator> config)
@@ -181,7 +179,6 @@ namespace IntNovAction.Utils.ExcelExporter.Configurators
         /// <summary>
         /// Añade la cabecera por defecto a la hoja
         /// </summary>
-        /// <typeparam name="TDataItem">El tipo de datos que se va a poner en la hoja</typeparam>
         /// <returns>Exportador</returns>
         public SheetConfigurator<TDataItem> Title()
         {
