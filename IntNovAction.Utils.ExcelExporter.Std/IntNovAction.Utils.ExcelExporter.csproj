@@ -8,13 +8,8 @@
     <AssemblyName>IntNovAction.Utils.ExcelExporter</AssemblyName>
     <RootNamespace>IntNovAction.Utils.ExcelExporter</RootNamespace>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <Description>Utilidad para exportar a excel desde un IEnumerable tipado.
-      Permite (entre otras cosas):
-      - Trabajar con multiples hojas.
-      - Específicar las columnas a mostrar y darles formato.
-      - Dar formatos condicionales a las filas en base a los valores de los elementos del enumerado.
-      - Transformar y formatear dinámicamente los datos.</Description>
-    <AssemblyVersion>0.5.0.1</AssemblyVersion>
+    <Description>Librería .NET para exportar cualquier IEnumerable&lt;T&gt; a Excel (.xlsx) con una API fluida, sin plantillas ni código repetitivo. Genera las columnas a partir de la clase, aplica formato condicional por fila, admite varias hojas y devuelve el fichero como byte[]. Basada en ClosedXML: no necesita Microsoft Office.</Description>
+    <AssemblyVersion>3.0.0.0</AssemblyVersion>
     <FileVersion>3.0.0.0</FileVersion>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
@@ -23,10 +18,11 @@
   <PropertyGroup>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/intnovaction/IntNovAction.Utils.ExcelExporter</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/IntNovAction/IntNovAction.Utils.ExcelExporter</PackageProjectUrl>
     <PackageReleaseNotes>CAMBIOS QUE PUEDEN AFECTAR: se lanza DuplicatedColumnTitleException si dos columnas tienen el mismo título; las columnas autogeneradas sin Display(Order) siguen el orden de declaración; se elimina la dependencia de System.Drawing.Common. MEJORAS: rendimiento con consultas LINQ/EF (los datos se enumeran una sola vez), PrintInOnePage ajusta la hoja a una página, Order() funciona, hojas sin nombre, tipos sin constructor vacío (records), documentación XML para IntelliSense y README en NuGet.</PackageReleaseNotes>
     <Authors>IntNovAction</Authors>
-    <RepositoryUrl>https://github.com/intnovaction/IntNovAction.Utils.ExcelExporter</RepositoryUrl>
+    <Company>IntNovAction</Company>
+    <RepositoryUrl>https://github.com/IntNovAction/IntNovAction.Utils.ExcelExporter</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
     <Version>3.0.0</Version>
@@ -35,6 +31,10 @@
     <PackageReadmeFile>readme.md</PackageReadmeFile>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- SourceLink (incluido en el SDK de .NET 8+) -->
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <ItemGroup>

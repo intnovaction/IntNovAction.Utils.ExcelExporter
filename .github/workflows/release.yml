@@ -1,0 +1,57 @@
+name: Release
+
+# Publica en NuGet y crea la GitHub Release al subir un tag v* (p. ej. v3.0.1).
+# El tag debe coincidir con <Version> del .csproj.
+
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+env:
+  PROJECT: IntNovAction.Utils.ExcelExporter.Std/IntNovAction.Utils.ExcelExporter.csproj
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Check tag matches package version
+        run: |
+          VERSION=$(dotnet msbuild "$PROJECT" -getProperty:Version)
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::El tag $GITHUB_REF_NAME no coincide con la versión del paquete ($VERSION)."
+            exit 1
+          fi
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test --configuration Release --no-build
+
+      - name: Pack
+        run: dotnet pack "$PROJECT" --configuration Release --no-build --output ./artifacts
+
+      - name: Push to nuget.org
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        # dotnet nuget push sube también el .snupkg que acompaña a cada .nupkg
+        run: dotnet nuget push "./artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" ./artifacts/*.nupkg ./artifacts/*.snupkg --title "$GITHUB_REF_NAME" --generate-notes

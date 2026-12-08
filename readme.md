@@ -2,6 +2,7 @@
 
 [![NuGet](https://img.shields.io/nuget/v/IntNovAction.Utils.ExcelExporter.svg)](https://www.nuget.org/packages/IntNovAction.Utils.ExcelExporter/)
 [![NuGet downloads](https://img.shields.io/nuget/dt/IntNovAction.Utils.ExcelExporter.svg)](https://www.nuget.org/packages/IntNovAction.Utils.ExcelExporter/)
+[![CI](https://github.com/IntNovAction/IntNovAction.Utils.ExcelExporter/actions/workflows/ci.yml/badge.svg)](https://github.com/IntNovAction/IntNovAction.Utils.ExcelExporter/actions/workflows/ci.yml)
 [![.NET Standard 2.0](https://img.shields.io/badge/.NET%20Standard-2.0-512BD4.svg)](https://learn.microsoft.com/dotnet/standard/net-standard)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -48,7 +49,7 @@ Está construida sobre [ClosedXML](https://github.com/ClosedXML/ClosedXML), así
 - Varias hojas en el mismo libro, cada una con su propio tipo de datos.
 - Título de hoja, celdas con contenido libre y posición inicial configurable.
 - Puede rellenar un Excel existente para usarlo como plantilla.
-- Compatible con .NET Standard 2.0: funciona en .NET Framework 4.6.1+, .NET Core 2.0+ y .NET 5/6/7/8/9.
+- Compatible con .NET Standard 2.0: funciona en .NET Framework 4.6.2+, .NET Core 2.0+ y .NET 5 o posterior (incluido .NET 10).
 
 ## Instalación
 
