@@ -1,6 +1,6 @@
 ﻿using ClosedXML.Excel;
 using DocumentFormat.OpenXml.Spreadsheet;
-using FluentAssertions;
+using AwesomeAssertions;
 using IntNovAction.Utils.ExcelExporter.Tests.TestObjects;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.IO;

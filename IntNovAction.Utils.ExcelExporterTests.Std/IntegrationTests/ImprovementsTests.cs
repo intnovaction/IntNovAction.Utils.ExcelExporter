@@ -1,5 +1,5 @@
 ﻿using ClosedXML.Excel;
-using FluentAssertions;
+using AwesomeAssertions;
 using IntNovAction.Utils.ExcelExporter.Exceptions;
 using IntNovAction.Utils.ExcelExporter.Tests.TestObjects;
 using Microsoft.VisualStudio.TestTools.UnitTesting;

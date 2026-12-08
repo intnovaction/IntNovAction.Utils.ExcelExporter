@@ -1,4 +1,4 @@
-﻿using FluentAssertions;
+﻿using AwesomeAssertions;
 using IntNovAction.Utils.ExcelExporter.Configurators;
 using IntNovAction.Utils.ExcelExporter.Exceptions;
 using IntNovAction.Utils.ExcelExporter.Tests.TestObjects;

@@ -1,5 +1,5 @@
 ﻿using ClosedXML.Excel;
-using FluentAssertions;
+using AwesomeAssertions;
 using IntNovAction.Utils.ExcelExporter.Configurators;
 using IntNovAction.Utils.ExcelExporter.Tests.TestObjects;
 using IntNovAction.Utils.ExcelExporter.Tests.Utils;
