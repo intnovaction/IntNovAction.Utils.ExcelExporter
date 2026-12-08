@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write  # Trusted Publishing (OIDC) en nuget.org
 
 env:
   PROJECT: IntNovAction.Utils.ExcelExporter.Std/IntNovAction.Utils.ExcelExporter.csproj
@@ -45,9 +46,17 @@ jobs:
       - name: Pack
         run: dotnet pack "$PROJECT" --configuration Release --no-build --output ./artifacts
 
+      # Trusted Publishing: cambia el token OIDC de GitHub por una API key temporal de nuget.org
+      # (politica configurada en nuget.org > Trusted Publishing para este repo y release.yml)
+      - name: NuGet login (OIDC)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: IntNovAction
+
       - name: Push to nuget.org
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         # dotnet nuget push sube también el .snupkg que acompaña a cada .nupkg
         run: dotnet nuget push "./artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
