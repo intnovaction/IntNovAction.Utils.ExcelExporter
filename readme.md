@@ -68,7 +68,7 @@ Install-Package IntNovAction.Utils.ExcelExporter
 O directamente en el `.csproj`:
 
 ```xml
-<PackageReference Include="IntNovAction.Utils.ExcelExporter" Version="3.0.0" />
+<PackageReference Include="IntNovAction.Utils.ExcelExporter" Version="3.0.1" />
 ```
 
 ## Inicio rápido

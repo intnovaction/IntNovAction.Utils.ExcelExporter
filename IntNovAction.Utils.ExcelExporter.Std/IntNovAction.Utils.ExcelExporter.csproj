@@ -9,8 +9,8 @@
     <RootNamespace>IntNovAction.Utils.ExcelExporter</RootNamespace>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <Description>Librería .NET para exportar cualquier IEnumerable&lt;T&gt; a Excel (.xlsx) con una API fluida, sin plantillas ni código repetitivo. Genera las columnas a partir de la clase, aplica formato condicional por fila, admite varias hojas y devuelve el fichero como byte[]. Basada en ClosedXML: no necesita Microsoft Office.</Description>
-    <AssemblyVersion>3.0.0.0</AssemblyVersion>
-    <FileVersion>3.0.0.0</FileVersion>
+    <AssemblyVersion>3.0.1.0</AssemblyVersion>
+    <FileVersion>3.0.1.0</FileVersion>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
@@ -19,13 +19,13 @@
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/IntNovAction/IntNovAction.Utils.ExcelExporter</PackageProjectUrl>
-    <PackageReleaseNotes>CAMBIOS QUE PUEDEN AFECTAR: se lanza DuplicatedColumnTitleException si dos columnas tienen el mismo título; las columnas autogeneradas sin Display(Order) siguen el orden de declaración; se elimina la dependencia de System.Drawing.Common. MEJORAS: rendimiento con consultas LINQ/EF (los datos se enumeran una sola vez), PrintInOnePage ajusta la hoja a una página, Order() funciona, hojas sin nombre, tipos sin constructor vacío (records), documentación XML para IntelliSense y README en NuGet.</PackageReleaseNotes>
+    <PackageReleaseNotes>Sin cambios de comportamiento. Dependencias actualizadas: ClosedXML 0.105.1, DocumentFormat.OpenXml 3.5.1 y System.IO.Packaging 11.0.0. Documentación XML corregida para IntelliSense.</PackageReleaseNotes>
     <Authors>IntNovAction</Authors>
     <Company>IntNovAction</Company>
     <RepositoryUrl>https://github.com/IntNovAction/IntNovAction.Utils.ExcelExporter</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
-    <Version>3.0.0</Version>
+    <Version>3.0.1</Version>
     <PackageTags>excel xlsx export closedxml ienumerable report netstandard dotnet c#</PackageTags>
     <Copyright>Copyright © IntNovAction</Copyright>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
